@@ -30,7 +30,7 @@
 
 ## 1. 바로 시연하기 (설정 없음)
 
-`js/config.js`의 두 값이 비어 있으면 **시연 모드**로 실행됩니다.
+`docs/js/config.js`의 두 값이 비어 있으면 **시연 모드**로 실행됩니다.
 예시 학급 4학년 2반(24명) 자료가 들어 있고, 고친 내용은 그 브라우저에만 저장됩니다.
 
 - 교사: “교사로 들어가기”
@@ -38,17 +38,29 @@
 - 교사 화면 왼쪽 위에서 학급을 바꿀 수 있습니다(시연용 3개 학급).
 - 왼쪽 아래 “예시 데이터 되돌리기”로 처음 상태로 돌아갑니다.
 
-> Supabase를 연결한 뒤에도 주소 끝에 `?demo`를 붙이면(예: `https://…vercel.app/?demo`) 예시 데이터로 시연할 수 있습니다.
+> Supabase를 연결한 뒤에도 주소 끝에 `?demo`를 붙이면(예: `https://아이디.github.io/저장소이름/?demo`) 예시 데이터로 시연할 수 있습니다.
 
-## 2. GitHub → Vercel 올리기
+## 2. GitHub Pages로 올리기
 
-1. GitHub에서 새 저장소를 만들고(예: `gyeongse`), 이 폴더 안의 파일을 그대로 올립니다.
-   (웹에서 “Add file → Upload files”로 끌어다 놓아도 됩니다.)
-2. Vercel → Add New → Project → 그 저장소 Import.
-3. Framework Preset은 **Other**, Build Command·Output Directory는 비워 두고 Deploy.
-4. 나온 주소(`https://gyeongse-xxx.vercel.app`)가 시연 주소입니다.
+1. GitHub 저장소에 이 폴더의 파일을 **폴더 구조 그대로** 올립니다. (맨 위에 `docs/`, `supabase/`, `README.md`가 보여야 함)
+2. 저장소 Settings → Pages → Build and deployment
+   - Source: **Deploy from a branch**
+   - Branch: **main**, 폴더: **/docs** → Save
+3. 1~2분 뒤 `https://아이디.github.io/저장소이름/` 주소가 생깁니다.
 
-빌드 과정이 없는 순수 HTML·JS라서 파일만 바꿔 올리면 Vercel이 자동으로 다시 배포합니다.
+무료 GitHub Pages는 **공개 저장소**에서만 됩니다. 이 코드에는 비밀 키가 없습니다(Supabase publishable 키는 원래 공개용).
+나중에 Cloudflare로 옮길 때는 같은 저장소를 연결하면 됩니다(`wrangler.jsonc`가 `docs` 폴더를 가리킴).
+
+## (선택) GitHub → Cloudflare 올리기
+
+1. GitHub에서 새 저장소(예: `gyeongse`)를 만들고, 이 폴더의 파일을 **폴더 구조 그대로** 올립니다.
+   (`docs/`, `supabase/`, `wrangler.jsonc`, `README.md`가 저장소 맨 위에 보여야 합니다.)
+2. Cloudflare 대시보드 → Workers & Pages → Create application → GitHub → 저장소 선택.
+3. 프로젝트 이름은 `gyeongse`(wrangler.jsonc의 name과 같아야 함), Build command는 비우고,
+   Deploy command는 `npx wrangler deploy` 그대로 두고 Save and Deploy.
+4. `https://gyeongse.<계정이름>.workers.dev` 주소가 생깁니다.
+
+GitHub에 파일을 바꿔 올리면 Cloudflare가 자동으로 다시 배포합니다. 인터넷에는 `docs` 폴더만 올라갑니다.
 
 ## 3. Supabase 연결하기 (실제 운영)
 
@@ -56,7 +68,8 @@
 2. SQL Editor → New query → `supabase/schema.sql` 전체를 붙여 넣고 Run.
 3. Authentication → Sign In / Providers → Email 켜기.
    선생님만 쓰므로 Authentication → Settings에서 “Allow new users to sign up”은 선생님 가입이 끝난 뒤 끄는 것을 권합니다.
-4. Project Settings → API에서 `Project URL`과 `anon public` 키를 복사해 `js/config.js`에 넣고 GitHub에 다시 올립니다.
+4. Project Settings → API에서 `Project URL`과 publishable(anon) 키를 복사해 `docs/js/config.js`에 넣고 GitHub에 다시 올립니다.
+   Authentication → URL Configuration → Site URL에 Cloudflare 주소를 넣어야 가입 확인 메일 링크가 제대로 열립니다.
 5. 사이트에서 선생님이 “처음 가입” → 로그인 → **학급 만들기**(학년·반·학생 수·학급 코드).
    이때 학생별 4자리 비밀번호가 한 번만 나오니 인쇄해서 나눠 주세요.
 6. 학교 은행 담당 교사 지정: Authentication → Users 에서 담당 선생님의 UID를 복사하고 SQL Editor에서
@@ -73,15 +86,16 @@
 ## 파일 구성
 
 ```
-index.html          화면 틀
-css/style.css       디자인 (학교 장부·결재 서류 스타일)
-js/config.js        Supabase 주소·키 (비우면 시연 모드)
-js/app.js           화면과 동작
-js/store.js         데이터 계층 (시연 localStorage ↔ Supabase)
-js/domain.js        경·세·제·민, S·I·L·H·A·K, 정·약·용, 경제 개념 카드
-js/economy.js       다산 은행 규칙(금리, 예금 미리보기, 신용 한도, 물가 지수)
-js/demo-data.js     시연용 예시 자료
-supabase/schema.sql 표, 권한(RLS), 학생용 함수, 단원 24칸
+wrangler.jsonc             Cloudflare 배포 설정
+docs/index.html          화면 틀
+docs/css/style.css       디자인 (학교 장부·결재 서류 스타일)
+docs/js/config.js        Supabase 주소·키 (비우면 시연 모드)
+docs/js/app.js           화면과 동작
+docs/js/store.js         데이터 계층 (시연 localStorage ↔ Supabase)
+docs/js/domain.js        경·세·제·민, S·I·L·H·A·K, 정·약·용, 경제 개념 카드
+docs/js/economy.js       다산 은행 규칙(금리, 예금 미리보기, 신용 한도, 물가 지수)
+docs/js/demo-data.js     시연용 예시 자료
+supabase/schema.sql        표, 권한(RLS), 학생용 함수, 단원 24칸
 ```
 
-계획서 문구(중심 질문, 성장 기준, 관찰 체크리스트 등)를 바꾸려면 `js/domain.js`만 고치면 됩니다.
+계획서 문구(중심 질문, 성장 기준, 관찰 체크리스트 등)를 바꾸려면 `docs/js/domain.js`만 고치면 됩니다.

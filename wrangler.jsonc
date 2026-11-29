@@ -1,0 +1,9 @@
+// Cloudflare Workers 정적 사이트 설정 — docs 폴더만 인터넷에 올라갑니다.
+{
+  "name": "gyeongse",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./docs",
+    "not_found_handling": "single-page-application"
+  }
+}
